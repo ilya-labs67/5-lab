@@ -1,71 +1,45 @@
-#include "pharmacy.h"
 #include <stdio.h>
-#include <locale.h>
+#include "pharmacy.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
+int main(void) {
+    DB db;
+    init_db(&db);
+    char filename[] = "pharmacy_db.txt";
 
-static void printMenu() {
-    printf("\n=== Аптека ===\n");
-    printf("1. Показать ассортимент\n");
-    printf("2. Добавить в корзину (по ID)\n");
-    printf("3. Удалить из корзины (по ID)\n");
-    printf("4. Поиск и добавление в корзину\n");
-    printf("5. Показать корзину\n");
-    printf("0. Выход\n");
-    printf("Выберите действие: ");
-}
+    load_from_file(&db, filename);
 
-int main() {
-#ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
-#endif
     int choice;
+    while (1) {
+        printf("\n    МЕНЮ    \n");
+        printf("1. Вывести все\n");
+        printf("2. Добавить\n");
+        printf("3. Редактировать\n");
+        printf("4. Удалить\n");
+        printf("5. Поиск\n");
+        printf("6. Сохранить\n");
+        printf("0. Выход\n");
+        printf("Введите номер: ");
 
-    do {
-        printMenu();
         if (scanf("%d", &choice) != 1) {
-            // Очистка буфера на случай ввода букв
             while (getchar() != '\n');
-            printf("Неверный ввод! Введите число.\n");
+            printf("Неверный ввод!\n");
             continue;
         }
 
-        switch (choice) {
-            case 1:
-                printCatalog();
-                break;
-            case 2: {
-                int id;
-                printf("Введите ID товара: ");
-                if (scanf("%d", &id) == 1) {
-                    addToCart(id);
-                }
-                break;
-            }
-            case 3: {
-                int id;
-                printf("Введите ID товара для удаления: ");
-                if (scanf("%d", &id) == 1) {
-                    removeFromCart(id);
-                }
-                break;
-            }
-            case 4:
-                searchAndAdd();
-                break;
-            case 5:
-                printCart();
-                break;
-            case 0:
-                printf("Выход...\n");
-                break;
-            default:
-                printf("Неверный пункт меню.\n");
+        if (choice == 1) print_medicines(&db);
+        else if (choice == 2) add_medicine(&db);
+        else if (choice == 3) edit_medicine(&db);
+        else if (choice == 4) delete_medicine(&db);
+        else if (choice == 5) search_medicines(&db);
+        else if (choice == 6) { save_to_file(&db, filename); printf("Сохранено.\n"); }
+        else if (choice == 0) {
+            save_to_file(&db, filename);
+            printf("Сохранено. Выход.\n");
+            break;
         }
-    } while (choice != 0);
+        else printf("Неверный ввод!\n");
+    }
 
+    free_db(&db);
     return 0;
 }
